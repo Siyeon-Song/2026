@@ -72,7 +72,7 @@ header nav button,header nav button.on{font-weight:600}
 </style><header><h1><b>공돌이현직자</b> 웹사이트 리뉴얼</h1><nav id="tabs"></nav><button id="reload" aria-label="새로고침" onclick="refresh();this.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],400)">↻</button><small id="stamp"></small></header>
 <main><div class="tools"><span id="note"></span><div class="key"><span class="기획">기획</span><span class="디자인">디자인</span><span class="개발">개발</span></div></div><div id="period"></div><div class="flex" id="filters"></div><section id="view"></section></main>
 <script>
-let data=[["레퍼런스 검토 및 리뉴얼 방향 확정","기획","2026-12-23","2027-01-15","2027-01-15","진행 중","브랜드 톤앤매너 및 디자인 기준 수립"],["메인 및 넥스트트랙 개편","디자인","2027-01-18","2027-01-29","2027-02-05","예정","콘텐츠 구성 및 UI 디자인 개편"],["기타 페이지 디자인 개선","디자인","2027-02-01","2027-02-19","2027-02-22","예정","공통 디자인 적용 및 세부 UI 개선"],["개발 반영 및 QA","개발","2027-02-05","2027-03-03","2027-03-04","예정","디자인 적용 및 PC, 모바일 화면 검수"]],cal=true,filter='전체',month='',sel=''
+let data=[],cal=true,filter='전체',month='',sel=''
 const $=x=>document.getElementById(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=x=>x.slice(5).replace('-','.'),num=x=>Date.parse(x)/86400000,iso=d=>d.toISOString().slice(0,10),today=iso(new Date(Date.now()+32400000)),kinds=['전체','기획','디자인','개발'],btn=(t,f,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+f+'">'+t+'</button>',offset=(m,n)=>iso(new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1))).slice(0,7)
 function jump(i){cal=true;month=(data[i][3]||data[i][4]).slice(0,7);render()}
 function show(i){week=null;cal=false;filter='전체';render();$('bar'+i).scrollIntoView({inline:'center',block:'nearest'});$('r'+i).animate([{background:'#daeaff'},{background:'white'}],1200)}
@@ -143,7 +143,7 @@ $('view').innerHTML='<div class="calendar"><div class="week">'+[...'일월화수
 $('note').textContent=agenda?'ⓘ　일정을 선택하면 WBS에서 해당 목표를 확인할 수 있습니다.':'이번 달에 등록된 일정이 없습니다.'
 }
 
-const source=''
+const source='https://script.google.com/macros/s/AKfycbwJDkFrALibg3oogAVNMmRjF4hwaQD7s8S-b96_BlY7YGSwtMCLY9tK1ak2dpAGboD4Ow/exec'
 let busy=false,success=''
 async function refresh(){
  if(busy)return
@@ -159,10 +159,10 @@ async function refresh(){
  if(JSON.stringify(rows)!==JSON.stringify(data)){const pos=document.querySelector('.lane')?.scrollLeft;data=rows;render();if(pos!=null)document.querySelector('.lane').scrollLeft=pos}
  success=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
  $('stamp').textContent='조회 '+success
- }catch{$('stamp').textContent=success?'갱신 실패 / '+success:'조회 실패 / 초기 일정'}
+ }catch{if(!success)$('view').textContent='일정 조회 실패. 새로고침을 선택하십시오.';$('stamp').textContent=success?'갱신 실패 / '+success:'조회 실패'}
  finally{busy=false;clearTimeout(timeout)}
 }
-render()
+$('view').textContent='일정 조회 중'
 refresh()
 setInterval(()=>{if(!document.hidden)refresh()},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
