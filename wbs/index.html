@@ -102,7 +102,7 @@ if(focus!==null){
 first=iso(new Date(Math.min(num(first),focus)*86400000))
 last=iso(new Date(Math.max(num(last),focus+6)*86400000))
 }
-let span=num(last)-num(first)+1,axis='',days='',left='<div class="meta head"><div>주요 목표</div><span>시작일</span><span>검토일</span><span>완료일</span><span>상태</span></div>',body=''
+let span=num(last)-num(first)+1,axis='',days='',left='<div class="meta head"><div>주요 목표</div><span>착수일</span><span>검토일</span><span>발송일</span><span>상태</span></div>',body=''
 for(let i=0;i<span;i++){
 let d=new Date((num(first)+i)*86400000),x=iso(d),day=d.getUTCDate(),cl=x===today?'now':[0,6].includes(d.getUTCDay())?'off':''
 if(focus!==null&&num(x)>=focus&&num(x)<focus+7)cl+=' focus';if(!i||day===1){let n=Math.min(span-i,num(offset(x.slice(0,7),1)+'-01')-num(x));axis+='<b style="grid-column:span '+n+'"><label>'+(n>10?x.slice(0,4)+'년 ':'')+(d.getUTCMonth()+1)+'월</label></b>'}
@@ -120,7 +120,7 @@ if(focus!==null||zoom){
 let center=focus!==null?focus+3.5:Math.max(num(first),Math.min(num(last),num(today)))+.5
 lane.scrollLeft=(center-num(first))*lane.scrollWidth/span-lane.clientWidth/2
 }
-$('filters').insertAdjacentHTML('beforeend','<div class="legend"><i style="background:#d4e6ff"></i>작업 기간<i style="background:#72acff"></i>검토일<i style="background:#2563dc"></i>완료일</div>')
+$('filters').insertAdjacentHTML('beforeend','<div class="legend"><i style="background:#d4e6ff"></i>작업 기간<i style="background:#72acff"></i>검토일<i style="background:#2563dc"></i>발송일</div>')
 $('note').textContent='ⓘ　기간 막대를 선택하면 월간 달력에서 일정을 확인할 수 있습니다.'
 return}
 
@@ -130,7 +130,9 @@ for(let z=0;z<weeks*7;z++){
 const x=iso(new Date((start-pad+z)*86400000)),d=Number(x.slice(8)),inside=x.startsWith(month)
 let events='',dot=''
 if(inside)for(const [n,k,a,b,c,s,h,i] of rows){
-const tag=[a===x?'시작':'',b===x?'검토':'',c===x?(s==='완료'?'완료':'완료 예정'):''].filter(Boolean).join(' 및 ')
+const split=k==='디자인'&&h.match(/1차 발송 (\d{2}\.\d{2}) \/ 2차 발송 (\d{2}\.\d{2})$/)
+const firstSend=split&&x>=a&&x<c&&date(x)===split[1]
+const tag=c===x?(split?'2차 발송':'발송'):firstSend?'1차 발송':a===x?'착수':b===x?'검토':''
 if(!tag)continue
 dot=k
 const card=p=>'<button class="event '+k+'" onclick="show('+i+')">'+p+'<small>'+esc(n)+'</small>'+tag+'</button>'
