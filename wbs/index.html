@@ -69,6 +69,31 @@ header nav button,header nav button.on{font-weight:600}
 #stamp{font-size:11px}
 @media(max-width:950px){#filters:has(.legend){padding-bottom:0;margin-bottom:20px}#filters .legend{position:static;transform:none;margin-left:auto}#filters:has(.legend){justify-content:start}#period:empty:before{content:'작업 일정'}}
 @media(max-width:600px){#filters:has(.legend){justify-content:center;margin-bottom:16px}#filters .legend{position:absolute;bottom:calc(100% + 20px)}#period:empty:before{content:''}#stamp:not(:empty){display:block;position:absolute;right:12px;top:54px;max-width:45%;font-size:10px}}
+@media(max-width:780px){
+html{-webkit-text-size-adjust:100%}
+header{padding:12px 14px 0;gap:6px}
+header nav{height:38px}
+main{padding:0 clamp(8px,2.6vw,16px) 12px}
+.tools{display:none}
+#period{margin-top:12px}
+#filters{margin:9px 0 14px;gap:7px}
+#filters button{padding:6px 11px}
+.calendar{border-radius:10px}
+.week{padding:7px 0;font-size:12px}
+.grid{min-height:calc(100svh - 260px)}
+#period button:not(:last-child){align-content:center}
+.grid .day{min-height:60px;padding:3px 1px;text-align:left;font-size:12px}
+.day:has(.event):after,.day .event:after{display:none}
+.day .event{display:block;font-size:clamp(8px,2.65vw,12px);line-height:1.36;letter-spacing:-.045em;padding:4px 0;border-radius:4px;text-align:center;margin-top:2px}
+.day .event small{font:inherit;font-weight:500;margin-bottom:1px}
+.day .event small[data-label]{font-size:0}
+.day .event small[data-label]:before{content:attr(data-label);font-size:clamp(8px,2.65vw,12px)}
+#period:empty{height:0;margin:0}
+.switches{justify-content:center;margin:10px 0 0}
+}
+@media(max-width:600px){#filters:has(.legend){padding-top:28px}#filters .legend{top:0;bottom:auto;left:0;right:0;justify-content:center}}
+@media(min-width:510px) and (max-width:780px){.grid .day{padding:4px}.day .event{padding:5px;text-align:left}}
+@media(max-width:360px){.day .event{font-size:9px}.day .event small[data-label]:before{font-size:9px;letter-spacing:-.075em}.grid .day{padding:2px 1px}.day .event{padding:3px 0}}
 </style><header><h1><b>공돌이현직자</b> 웹사이트 리뉴얼</h1><nav id="tabs"></nav><button id="reload" aria-label="새로고침" onclick="refreshPage();this.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],400)">↻</button><small id="stamp"></small></header>
 <main><div class="tools"><span id="note"></span><div class="key"><span class="기획">기획</span><span class="디자인">디자인</span><span class="개발">개발</span></div></div><div id="period"></div><div class="flex" id="filters"></div><section id="view"></section></main>
 <script>
@@ -125,7 +150,7 @@ $('note').textContent='ⓘ　기간 막대를 선택하면 월간 달력에서 �
 return}
 
 const start=num(month+'-01'),pad=new Date(month+'-01').getUTCDay(),weeks=Math.ceil((pad+num(offset(month,1)+'-01')-start)/7)
-let grid='',agenda=''
+let grid='',hasEvents=false
 for(let z=0;z<weeks*7;z++){
 const x=iso(new Date((start-pad+z)*86400000)),d=Number(x.slice(8)),inside=x.startsWith(month)
 let events='',dot=''
@@ -135,14 +160,14 @@ const firstSend=split&&x>=a&&x<c&&date(x)===split[1]
 const tag=c===x?(split?'2차 발송':'발송'):firstSend?'1차 발송':a===x?'착수':b===x?'검토':''
 if(!tag)continue
 dot=k
-const card=p=>'<button class="event '+k+'" onclick="show('+i+')">'+p+'<small>'+esc(n)+'</small>'+tag+'</button>'
-events+=card('')
-agenda+=card('<b>'+d+'일</b>')
+const label=/^레퍼런스/.test(n)?'레퍼런스':/^메인 및 넥스트트랙/.test(n)?'메인 넥스트트랙':/^기타 페이지/.test(n)?'기타 페이지':/^개발 반영/.test(n)?'개발 QA':''
+events+='<button class="event '+k+'" onclick="show('+i+')" aria-label="'+x+' '+esc(n).replaceAll('"','&quot;')+' '+tag+'"><small'+(label?' data-label="'+label+'"':'')+'>'+esc(n)+'</small>'+tag+'</button>'
+hasEvents=true
 }
 grid+='<div class="day '+(inside?'':'muted')+' '+dot+'" style="--dot:var(--c)"><span class="'+(x===today?'today':'')+'">'+d+'</span>'+events+'</div>'
 }
-$('view').innerHTML='<div class="calendar"><div class="week">'+[...'일월화수목금토'].map(x=>'<div>'+x+'</div>').join('')+'</div><div class="grid" style="--weeks:'+weeks+'">'+grid+'</div></div><div class="agenda">'+agenda+'</div>'
-$('note').textContent=agenda?'ⓘ　일정을 선택하면 WBS에서 해당 목표를 확인할 수 있습니다.':'이번 달에 등록된 일정이 없습니다.'
+$('view').innerHTML='<div class="calendar"><div class="week">'+[...'일월화수목금토'].map(x=>'<div>'+x+'</div>').join('')+'</div><div class="grid" style="--weeks:'+weeks+'">'+grid+'</div></div>'
+$('note').textContent=hasEvents?'ⓘ　일정을 선택하면 WBS에서 해당 목표를 확인할 수 있습니다.':'이번 달에 등록된 일정이 없습니다.'
 }
 
 const source='https://script.google.com/macros/s/AKfycbwJDkFrALibg3oogAVNMmRjF4hwaQD7s8S-b96_BlY7YGSwtMCLY9tK1ak2dpAGboD4Ow/exec'
