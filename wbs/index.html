@@ -151,12 +151,12 @@ async function refreshPage(){
  if(location.protocol==='https:'){
   try{
    const u=new URL(location.href)
-   u.searchParams.set('v',Date.now())
+   u.search=''
    const res=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(4000)})
    if(res.ok){
     const page=new DOMParser().parseFromString(await res.text(),'text/html')
     if(page.getElementById('view')&&page.querySelector('script')?.textContent!==document.querySelector('script')?.textContent){
-     location.replace(u.href)
+     location.reload()
      return
     }
    }
@@ -183,6 +183,7 @@ async function refresh(){
 }
 $('view').textContent='일정 조회 중'
 refresh()
-setInterval(()=>{if(!document.hidden)refresh()},60000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+setInterval(()=>{if(!document.hidden)refreshPage()},60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPage()})
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshPage()})
 </script></html>
