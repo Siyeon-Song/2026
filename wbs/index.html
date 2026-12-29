@@ -69,7 +69,7 @@ header nav button,header nav button.on{font-weight:600}
 #stamp{font-size:11px}
 @media(max-width:950px){#filters:has(.legend){padding-bottom:0;margin-bottom:20px}#filters .legend{position:static;transform:none;margin-left:auto}#filters:has(.legend){justify-content:start}#period:empty:before{content:'작업 일정'}}
 @media(max-width:600px){#filters:has(.legend){justify-content:center;margin-bottom:16px}#filters .legend{position:absolute;bottom:calc(100% + 20px)}#period:empty:before{content:''}#stamp:not(:empty){display:block;position:absolute;right:12px;top:54px;max-width:45%;font-size:10px}}
-</style><header><h1><b>공돌이현직자</b> 웹사이트 리뉴얼</h1><nav id="tabs"></nav><button id="reload" aria-label="새로고침" onclick="refresh();this.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],400)">↻</button><small id="stamp"></small></header>
+</style><header><h1><b>공돌이현직자</b> 웹사이트 리뉴얼</h1><nav id="tabs"></nav><button id="reload" aria-label="새로고침" onclick="refreshPage();this.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],400)">↻</button><small id="stamp"></small></header>
 <main><div class="tools"><span id="note"></span><div class="key"><span class="기획">기획</span><span class="디자인">디자인</span><span class="개발">개발</span></div></div><div id="period"></div><div class="flex" id="filters"></div><section id="view"></section></main>
 <script>
 let data=[],cal=true,filter='전체',month='',sel=''
@@ -111,7 +111,7 @@ days+='<span class="'+cl+'" style="grid-column:'+(i+1)+';grid-row:2">'+(zoom||fo
 let bg=days.replaceAll('grid-row:2','grid-row:1').replace(/>\d+<\/span>/g,'></span>')
 for(let [n,k,a,b,c,s,h,i] of rows){
 let len=num(c)-num(a)+1
-left+='<div id="r'+i+'" class="meta '+k+'"><div><b>'+esc(n)+'</b><small>'+esc(h)+'</small></div><span>'+date(a)+'</span><span>'+(b?date(b):'-')+'</span><span>'+date(c)+'</span><em class="state'+['예정','진행 중','검토 중','완료','보류'].indexOf(s)+'">'+esc(s)+'</em></div>'
+left+='<div id="r'+i+'" class="meta '+k+'"><div><b>'+esc(n)+'</b><small>'+esc(h)+'</small></div><span>'+date(a)+'</span><span>'+(b?date(b):'-')+'</span><span>'+date(c)+'</span><em class="state'+['예정','진행 중','검토 중','완료','보류'].indexOf(s)+'">'+esc(s==='완료'||/^완료\s*예정$/.test(s)?'발송':s==='시작'?'착수':s)+'</em></div>'
 body+='<div class="strip '+k+'">'+bg+'<button id="bar'+i+'" class="block" aria-label="'+esc(n).replaceAll('"','&quot;')+' 달력" onclick="jump('+i+')" style="grid-column:'+(num(a)-num(first)+1)+' / span '+len+';grid-template-columns:repeat('+len+',1fr)">'+(b&&b!==c?'<i class="review" style="grid-column:'+(num(b)-num(a)+1)+'"></i>':'')+'<i style="grid-column:'+len+'"></i></button></div>'
 }
 $('view').innerHTML='<div class="sheet" style="--n:'+span+';--w:'+(zoom?42:focus!==null?26:window.innerWidth>1050?9:16)+'px"><div>'+left+'</div><div class="lane"><div class="axis">'+axis+days+'</div>'+body+'</div></div>'+controls
@@ -147,6 +147,23 @@ $('note').textContent=agenda?'ⓘ　일정을 선택하면 WBS에서 해당 목�
 
 const source='https://script.google.com/macros/s/AKfycbwJDkFrALibg3oogAVNMmRjF4hwaQD7s8S-b96_BlY7YGSwtMCLY9tK1ak2dpAGboD4Ow/exec'
 let busy=false,success=''
+async function refreshPage(){
+ if(location.protocol==='https:'){
+  try{
+   const u=new URL(location.href)
+   u.searchParams.set('v',Date.now())
+   const res=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(4000)})
+   if(res.ok){
+    const page=new DOMParser().parseFromString(await res.text(),'text/html')
+    if(page.getElementById('view')&&page.querySelector('script')?.textContent!==document.querySelector('script')?.textContent){
+     location.replace(u.href)
+     return
+    }
+   }
+  }catch{}
+ }
+ return refresh()
+}
 async function refresh(){
  if(busy)return
  if(!source){$('stamp').textContent='시트 연결 전';render();return}
