@@ -130,7 +130,7 @@ for(let z=0;z<weeks*7;z++){
 const x=iso(new Date((start-pad+z)*86400000)),d=Number(x.slice(8)),inside=x.startsWith(month)
 let events='',dot=''
 if(inside)for(const [n,k,a,b,c,s,h,i] of rows){
-const split=k==='디자인'&&h.match(/1차 발송 (\d{2}\.\d{2}) \/ 2차 발송 (\d{2}\.\d{2})$/)
+const split=(k==='디자인'||k==='기획')&&h.match(/1차 발송 (\d{2}\.\d{2}) \/ 2차 발송 (\d{2}\.\d{2})$/)
 const firstSend=split&&x>=a&&x<c&&date(x)===split[1]
 const tag=c===x?(split?'2차 발송':'발송'):firstSend?'1차 발송':a===x?'착수':b===x?'검토':''
 if(!tag)continue
